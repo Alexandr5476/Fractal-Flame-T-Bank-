@@ -1,47 +1,44 @@
 package backend.academy.calculations;
 
 import backend.academy.Values;
+import backend.academy.primitives.functions.PointFunction;
 import backend.academy.primitives.geometry.Point;
+import lombok.Getter;
+import java.awt.Color;
 import static backend.academy.Values.RANDOM;
 import static backend.academy.Values.VARIATIONS;
 
 public class Transformation {
-    AffineTransformation[] affine;
-    double[][] variationalCoefficients;
+    private final Coefficients[] coefficients;
 
-    public Transformation(AffineTransformation[] affine) {
-        this.affine = affine;
-        variationalCoefficients = new double[affine.length][VARIATIONS.length];
-
-        for (int i = 0; i < affine.length; ++i) {
-            for (int j = 0; j < VARIATIONS.length; ++j) {
-                variationalCoefficients[i][j] = RANDOM.nextDouble();
-            }
+    public Transformation(int quantity) {
+        coefficients = new Coefficients[quantity];
+        for (int i = 0; i < quantity; ++i) {
+            coefficients[i] = Coefficients.generateRandom();
         }
     }
 
 
     /**
-     * <p>Применяет трансформацию к точке. То есть суммирует по всем нелинейным отображениям из {@link Values#VARIATIONS}
-     * значения композиции взвешенного аффинного отображения и нелинейного отображения на переданной точке, умноженные
-     * на случайные коэффициенты от 0 до 1 (из {@link #variationalCoefficients}).</p>
+     * <p>Применяет трансформацию, заданную аффинным отображением, к точке. То есть суммирует по всем нелинейным
+     * отображениям из {@link Values#VARIATIONS} взвешенные значения композиции аффинного отображения и нелинейного
+     * отображения на переданной точке.</p>
      *
+     * @param coeff аффинное отображение и веса
      * @param point точка, к которой нужно применить трансформацию
      * @return новую точку &mdash; вычисленное значение
      */
-    public Point apply(Point point) {
-        int indexAff = RANDOM.nextInt(affine.length);
-
-        Point result = new Point(0, 0);
-        for (int indexVar = 0; indexVar < VARIATIONS.length; ++indexVar) {
-            result.add(((VARIATIONS[indexVar].apply(affine[indexAff].applyWeightly(point)))).multiplication(
-                variationalCoefficients[indexAff][indexVar]));
+    public Point apply(Coefficients coeff, Point point) {
+        Point result = new Point(0, 0, null);
+        for (int i = 0; i < VARIATIONS.length; ++i) {
+            result.add(VARIATIONS[i].apply(coeff.affine().apply(point)).multiplication(coeff.weights()[i]));
         }
 
-            /*Point tmp = affine[indexAff].applyWeightly(result);
-            result = VARIATIONS[indexVar].apply(result.add(tmp));
-            result = result.multiplication(variationalCoefficients[indexAff][indexVar]);*/
-
         return result;
+    }
+
+    /// Возвращает случайное преобразование (из определённого в конструкторе количества)
+    public PointFunction getRandom() {
+        return point -> apply(coefficients[RANDOM.nextInt(coefficients.length)], point);
     }
 }
