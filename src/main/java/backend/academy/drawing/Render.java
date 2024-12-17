@@ -1,14 +1,12 @@
 package backend.academy.drawing;
 
-import backend.academy.calculations.Transformation;
+import backend.academy.calculations.Transformations;
 import backend.academy.primitives.geometry.Point;
 import backend.academy.primitives.geometry.Rectangle;
 import backend.academy.primitives.screen.Coordinates;
 import static backend.academy.Values.ADMISSIBLE_REGION_SIDE_SCALE;
 import static backend.academy.Values.BIUNIT_INTERVAL;
-import static backend.academy.Values.IMAGE_SCALE;
 import static backend.academy.Values.PRE_START_ITERATIONS_QUANTITY;
-import static backend.academy.Values.RANDOM_COLOR;
 import static backend.academy.Values.TRANSFORMATION_QUANTITY;
 
 public class Render {
@@ -27,7 +25,7 @@ public class Render {
 
     /// Возвращает начальную точку для генерации пламени (то есть случайную точку из би-единичного квадрата
     private Point randomStartPoint() {
-        return new Point(BIUNIT_INTERVAL.getRandom(), BIUNIT_INTERVAL.getRandom(), RANDOM_COLOR.get());
+        return new Point(BIUNIT_INTERVAL.getRandom(), BIUNIT_INTERVAL.getRandom());
     }
 
     /// Преобразует точку из {@link #admissibleRegion} в точку на изображении ({@link #image})
@@ -51,7 +49,7 @@ public class Render {
      * @return объект класса {@link Image}
      */
     public Image createImage() {
-        Transformation transform = new Transformation(TRANSFORMATION_QUANTITY);
+        Transformations transform = Transformations.generateRandom(TRANSFORMATION_QUANTITY);
 
         Point current = randomStartPoint();
 
@@ -60,9 +58,8 @@ public class Render {
         }
 
         for (int i = 0; i < 1_000_000; ++i) {
-            var cur = new Point(current.x() * IMAGE_SCALE, current.y() * IMAGE_SCALE, current.color());
-            if (admissibleRegion.contains(cur)) {
-                image.addPixel(pointConverting(cur), cur.color());
+            if (admissibleRegion.contains(current)) {
+                image.addPixel(pointConverting(current), transform.lastColor());
             }
             current = transform.getRandom().apply(current);
         }

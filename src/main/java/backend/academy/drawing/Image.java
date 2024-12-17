@@ -13,24 +13,22 @@ import static backend.academy.Values.BACKGROUND_COLOR;
 
 @AllArgsConstructor
 public class Image {
-    @Getter
-    private final int width;
-    @Getter
-    private final int height;
+    @Getter private final int width;
+    @Getter private final int height;
     private final HashMap<Coordinates, Color> pixels = new HashMap<>();
+
+    /// Смешивает два цвета
+    static public Color colorMixing(Color c1, Color c2) {
+        return new Color(
+            (int) Math.round((c1.getRed() + c2.getRed()) / 2.),
+            (int) Math.round((c1.getGreen() + c2.getGreen()) / 2.),
+            (int) Math.round((c1.getBlue() + c2.getBlue()) / 2.)
+        );
+    }
 
     /// Возвращает соотношение сторон экрана
     public double aspectRatio() {
         return height / (double) width;
-    }
-
-    private Color mixColors(Color c1, Color c2) {
-        //System.out.println("*");
-        return new Color(
-            (int) Math.round((c1.getRed() + c2.getRed()) / 2.),
-        (int) Math.round((c1.getGreen() + c2.getGreen()) / 2.),
-        (int) Math.round((c1.getBlue() + c2.getBlue()) / 2.)
-        );
     }
 
 
@@ -41,21 +39,8 @@ public class Image {
      * @param color  цвет пикселя
      */
     public void addPixel(Coordinates coords, Color color) {
-        pixels.put(coords, pixels.containsKey(coords) ? mixColors(pixels.get(coords), color) : color);
+        pixels.put(coords, pixels.containsKey(coords) ? colorMixing(pixels.get(coords), color) : color);
     }
-
-    public void addPixel(int x, int y, Color color) {
-        addPixel(new Coordinates(x, y), color);
-    }
-
-    public boolean containsPixel(Coordinates coords) {
-        return pixels.containsKey(coords);
-    }
-
-    public void mixWith(Coordinates coords, Color colorToMix) {
-
-    }
-
 
 
     /**
