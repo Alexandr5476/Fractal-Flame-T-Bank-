@@ -7,7 +7,7 @@ import lombok.experimental.UtilityClass;
 @UtilityClass
 public class Main {
     public static void main(String[] args) {
-        Render r = new Render(1920, 1080);
+        Render r = new Render(Values.IMAGE_WIDTH, Values.IMAGE_HEIGHT);
         r.createImage().save("image");
     }
 }

@@ -3,8 +3,8 @@ package backend.academy.drawing;
 import backend.academy.primitives.screen.Coordinates;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.HashMap;
 import javax.imageio.ImageIO;
 import lombok.AllArgsConstructor;
@@ -18,7 +18,7 @@ public class Image {
     private final HashMap<Coordinates, Color> pixels = new HashMap<>();
 
     /// Смешивает два цвета
-    static public Color colorMixing(Color c1, Color c2) {
+    static private Color colorMixing(Color c1, Color c2) {
         return new Color(
             (int) Math.round((c1.getRed() + c2.getRed()) / 2.),
             (int) Math.round((c1.getGreen() + c2.getGreen()) / 2.),
@@ -31,7 +31,6 @@ public class Image {
         return height / (double) width;
     }
 
-
     /**
      * <p>Добавляет пиксель на изображение</p>
      *
@@ -41,7 +40,6 @@ public class Image {
     public void addPixel(Coordinates coords, Color color) {
         pixels.put(coords, pixels.containsKey(coords) ? colorMixing(pixels.get(coords), color) : color);
     }
-
 
     /**
      * <p>Сохраняет изображение в файл</p>
@@ -59,7 +57,11 @@ public class Image {
         }
 
         try {
-            ImageIO.write(im, "png", new File(name + ".png"));
+            Path path = Path.of(name + ".png").getFileName();
+            if (path == null) {
+                throw new AssertionError();
+            }
+            ImageIO.write(im, "png", path.toFile());
         } catch (IOException e) {
             throw new RuntimeException("Ошибка записи файла.", e);
         }

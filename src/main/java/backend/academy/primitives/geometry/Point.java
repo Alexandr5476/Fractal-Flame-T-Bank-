@@ -2,7 +2,6 @@ package backend.academy.primitives.geometry;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import java.awt.Color;
 
 @Getter
 @AllArgsConstructor
@@ -22,5 +21,8 @@ public class Point {
         return this;
     }
 
-
+    @Override
+    public String toString() {
+        return ("(" + x + ", " + y + ")");
+    }
 }

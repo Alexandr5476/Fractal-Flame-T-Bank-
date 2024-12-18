@@ -13,37 +13,57 @@ import lombok.experimental.UtilityClass;
 public class Values {
     static public final SecureRandom RANDOM = new SecureRandom();
 
-    static public final int ADMISSIBLE_REGION_SIDE_SCALE = 2;
+    static public final int ADMISSIBLE_REGION_SIDE_SCALE = 1;
     static public final Interval BIUNIT_INTERVAL = new Interval(-1, 1);
     static public final int PRE_START_ITERATIONS_QUANTITY = 20;
     static public final int TRANSFORMATION_QUANTITY = 15;
+    static public final int ITERATIONS_QUANTITY = 1_000_000;
+    static public final int IMAGE_WIDTH = 1920;
+    static public final int IMAGE_HEIGHT = 1080;
+
 
     static public final int BACKGROUND_COLOR = Color.BLACK.getRGB();
-    static public final Supplier<Color> RANDOM_COLOR = () -> new Color(RANDOM.nextInt(255), RANDOM.nextInt(255), RANDOM.nextInt(255));
+    static private final int MAX_RGB = 256;
+    static public final Supplier<Color> RANDOM_COLOR =
+        () -> new Color(RANDOM.nextInt(MAX_RGB), RANDOM.nextInt(MAX_RGB), RANDOM.nextInt(MAX_RGB));
 
     static public final double ACCURACY = 1e-5;
 
     static public final Interval FREE_TERMS_RANGE = new Interval(-2, 2);
-    static private final Function<Point, Double> R = point -> point.x() * point.x() + point.y() * point.y();
-    static private final Function<Point, Double> SQRT_R = point -> Math.sqrt(R.apply(point));
+
+    static private final Function<Point, Double> R2 = point -> point.x() * point.x() + point.y() * point.y();
+    static private final Function<Point, Double> R = point -> Math.sqrt(R2.apply(point));
     static private final Function<Point, Double> T = point -> Math.atan(point.x() / point.y());
+    // Список нелинейных отображений
     static public final PointFunction[] VARIATIONS = {
-        point -> new Point(Math.sin(point.x()), Math.sin(point.y())), // синусоидальное
+        // 0. Sinusoidal (синусоидальное), №1
+        point -> new Point(Math.sin(point.x()), Math.sin(point.y())),
 
-        point -> new Point(point.x(), point.y()).multiplication(1. / R.apply(point)), // сферическое
+        // 1. Spherical (сферическое), №2
+        point -> {
+            double r2 = R2.apply(point);
+            return new Point(point.x() / r2, point.y() / r2);
+        },
 
-        point -> new Point(SQRT_R.apply(point) * Math.sin(T.apply(point) * SQRT_R.apply(point)), // сердце
-            -SQRT_R.apply(point) * Math.cos(T.apply(point) * SQRT_R.apply(point))),
+        // 2. Horseshoe (подкова), №4
+        point -> {
+            double x2 = point.x() * point.x();
+            double y2 = point.y() * point.y();
+            double r = Math.sqrt(x2 + y2);
+            return new Point((x2 - y2) / r, (2 * point.x() * point.y()) / r);
+        },
 
-        point -> new Point(((point.x() - point.y()) * (point.x() + point.y())) / SQRT_R.apply(point), // подкова
-            (2 * point.x() * point.y()) / SQRT_R.apply(point)),
+        // 3. Heart (сердце), №7
+        point -> {
+            double r = R.apply(point);
+            double tr = T.apply(point) * r;
+            return new Point(r * Math.sin(tr), -r * Math.cos(tr));
+        },
 
-        point -> new Point(point.y(), point.x()).multiplication(2. / (R.apply(point) + 1)) // Рыбий глаз
-
-        /*point -> new Point (Math.cos(T.apply(point)), Math.sin(T.apply(point))) // Power
-            .multiplication(Math.pow(R.apply(point), Math.sin(T.apply(point)))),
-
-        point -> new Point(Math.cos(Math.PI * point.y()), Math.sin(Math.PI * point.y()))
-            .multiplication(Math.exp(point.x() - 1))*/
+        // 4. Fisheye (рыбий глаз), №16
+        point -> {
+            double tmp = 2. / (R.apply(point) + 1);
+            return new Point(point.y() * tmp, point.x() * tmp);
+        }
     };
 }

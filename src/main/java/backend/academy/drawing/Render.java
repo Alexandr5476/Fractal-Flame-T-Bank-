@@ -6,6 +6,7 @@ import backend.academy.primitives.geometry.Rectangle;
 import backend.academy.primitives.screen.Coordinates;
 import static backend.academy.Values.ADMISSIBLE_REGION_SIDE_SCALE;
 import static backend.academy.Values.BIUNIT_INTERVAL;
+import static backend.academy.Values.ITERATIONS_QUANTITY;
 import static backend.academy.Values.PRE_START_ITERATIONS_QUANTITY;
 import static backend.academy.Values.TRANSFORMATION_QUANTITY;
 
@@ -44,7 +45,7 @@ public class Render {
 
     /**
      * <p>Создаёт изображение пламени. То есть заполняет {@link #image} пикселями, которые должны отображать
-     * сам пламя, а не фон.</p>
+     * само пламя (а не фон).</p>
      *
      * @return объект класса {@link Image}
      */
@@ -57,7 +58,7 @@ public class Render {
             current = transform.getRandom().apply(current);
         }
 
-        for (int i = 0; i < 1_000_000; ++i) {
+        for (int i = 0; i < ITERATIONS_QUANTITY; ++i) {
             if (admissibleRegion.contains(current)) {
                 image.addPixel(pointConverting(current), transform.lastColor());
             }
