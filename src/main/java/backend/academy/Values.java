@@ -13,7 +13,7 @@ import lombok.experimental.UtilityClass;
 public class Values {
     static public final SecureRandom RANDOM = new SecureRandom();
 
-    static public final int ADMISSIBLE_REGION_SIDE_SCALE = 1;
+    static public final int ADMISSIBLE_REGION_SIDE_SCALE = 2;
     static public final Interval BIUNIT_INTERVAL = new Interval(-1, 1);
     static public final int PRE_START_ITERATIONS_QUANTITY = 20;
     static public final int TRANSFORMATION_QUANTITY = 15;
@@ -26,6 +26,7 @@ public class Values {
     static private final int MAX_RGB = 256;
     static public final Supplier<Color> RANDOM_COLOR =
         () -> new Color(RANDOM.nextInt(MAX_RGB), RANDOM.nextInt(MAX_RGB), RANDOM.nextInt(MAX_RGB));
+    static public final double GAMMA = 2.2;
 
     static public final double ACCURACY = 1e-5;
 

@@ -1,21 +1,27 @@
 package backend.academy.drawing;
 
 import backend.academy.primitives.screen.Coordinates;
+import backend.academy.primitives.screen.PixelInfo;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.HashMap;
 import javax.imageio.ImageIO;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import static backend.academy.Values.BACKGROUND_COLOR;
+import static backend.academy.Values.GAMMA;
 
-@AllArgsConstructor
 public class Image {
     @Getter private final int width;
     @Getter private final int height;
-    private final HashMap<Coordinates, Color> pixels = new HashMap<>();
+    private final HashMap<Coordinates, PixelInfo> pixels = new HashMap<>();
+    private long max = 1;
+
+    public Image(int width, int height) {
+        this.width = width;
+        this.height = height;
+    }
 
     /// Смешивает два цвета
     static private Color colorMixing(Color c1, Color c2) {
@@ -38,7 +44,15 @@ public class Image {
      * @param color  цвет пикселя
      */
     public void addPixel(Coordinates coords, Color color) {
-        pixels.put(coords, pixels.containsKey(coords) ? colorMixing(pixels.get(coords), color) : color);
+        if (pixels.containsKey(coords)) {
+            PixelInfo pixel = pixels.get(coords);
+            pixel.color(colorMixing(color, pixel.color()));
+            if (pixel.incrementCounter() > max) {
+                max = pixel.counter();
+            }
+        } else {
+            pixels.put(coords, new PixelInfo(color, 1L));
+        }
     }
 
     /**
@@ -51,8 +65,8 @@ public class Image {
 
         for (int i = 0; i < width; ++i) {
             for (int j = 0; j < height; ++j) {
-                Color currentColor = pixels.get(new Coordinates(i, j));
-                im.setRGB(i, j, currentColor == null ? BACKGROUND_COLOR : currentColor.getRGB());
+                PixelInfo pixel = pixels.get(new Coordinates(i, j));
+                im.setRGB(i, j, pixel == null ? BACKGROUND_COLOR : pixel.color().getRGB());
             }
         }
 
@@ -65,5 +79,29 @@ public class Image {
         } catch (IOException e) {
             throw new RuntimeException("Ошибка записи файла.", e);
         }
+    }
+
+    /**
+     * <p>Сохраняет изображение в файл, применив перед этим логарифмическую гамма коррекцию.</p>
+     *
+     * @param name имя файла
+     */
+    public void saveWithAlpha(String name) {
+        double logMax = Math.log10(this.max);
+        for (int i = 0; i < width; ++i) {
+            for (int j = 0; j < height; ++j) {
+                PixelInfo pixel = pixels.get(new Coordinates(i, j));
+                if (pixel != null) {
+                    double cor = Math.pow(Math.log10(pixel.counter()) / logMax, 1. / GAMMA);
+
+                    pixel.color(new Color(
+                        (int) Math.round(pixel.color().getRed() * cor),
+                        (int) Math.round(pixel.color().getGreen() * cor),
+                        (int) Math.round(pixel.color().getBlue() * cor)
+                    ));
+                }
+            }
+        }
+        save(name);
     }
 }
