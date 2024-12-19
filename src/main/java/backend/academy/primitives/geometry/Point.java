@@ -21,6 +21,17 @@ public class Point {
         return this;
     }
 
+    public Point rotate(double angle) {
+        double oldX = x;
+        x = (x * Math.cos(angle)) - (y * Math.sin(angle));
+        y = (oldX * Math.sin(angle)) + (y * Math.cos(angle));
+        return this;
+    }
+
+    public Point copy() {
+        return new Point(x, y);
+    }
+
     @Override
     public String toString() {
         return ("(" + x + ", " + y + ")");

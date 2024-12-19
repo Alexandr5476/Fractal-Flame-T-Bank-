@@ -8,6 +8,7 @@ import static backend.academy.Values.ADMISSIBLE_REGION_SIDE_SCALE;
 import static backend.academy.Values.BIUNIT_INTERVAL;
 import static backend.academy.Values.ITERATIONS_QUANTITY;
 import static backend.academy.Values.PRE_START_ITERATIONS_QUANTITY;
+import static backend.academy.Values.SYMMETRY;
 import static backend.academy.Values.TRANSFORMATION_QUANTITY;
 
 public class Render {
@@ -59,8 +60,15 @@ public class Render {
         }
 
         for (int i = 0; i < ITERATIONS_QUANTITY; ++i) {
-            if (admissibleRegion.contains(current)) {
-                image.addPixel(pointConverting(current), transform.lastColor());
+            Point symCur = current.copy();
+            for (int s = 1; true; ++s) {
+                if (admissibleRegion.contains(symCur)) {
+                    image.addPixel(pointConverting(symCur), transform.lastColor());
+                }
+                if (s == SYMMETRY) {
+                    break;
+                }
+                symCur.rotate(((Math.TAU) / SYMMETRY) * s);
             }
             current = transform.getRandom().apply(current);
         }

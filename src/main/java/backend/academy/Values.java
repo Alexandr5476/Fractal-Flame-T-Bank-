@@ -17,16 +17,17 @@ public class Values {
     static public final Interval BIUNIT_INTERVAL = new Interval(-1, 1);
     static public final int PRE_START_ITERATIONS_QUANTITY = 20;
     static public final int TRANSFORMATION_QUANTITY = 15;
-    static public final int ITERATIONS_QUANTITY = 1_000_000;
-    static public final int IMAGE_WIDTH = 1920;
-    static public final int IMAGE_HEIGHT = 1080;
+    static public final int ITERATIONS_QUANTITY = 4_000_000;
+    static public final int IMAGE_WIDTH = 3840;
+    static public final int IMAGE_HEIGHT = 2160;
 
 
     static public final int BACKGROUND_COLOR = Color.BLACK.getRGB();
     static private final int MAX_RGB = 256;
     static public final Supplier<Color> RANDOM_COLOR =
         () -> new Color(RANDOM.nextInt(MAX_RGB), RANDOM.nextInt(MAX_RGB), RANDOM.nextInt(MAX_RGB));
-    static public final double GAMMA = 2.2;
+    static public final double GAMMA = 1.9;
+    static public final int SYMMETRY = 4;
 
     static public final double ACCURACY = 1e-5;
 

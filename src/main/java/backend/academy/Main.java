@@ -4,7 +4,7 @@ import backend.academy.drawing.Image;
 import backend.academy.drawing.Render;
 import lombok.experimental.UtilityClass;
 
-/// Однопоточная версия программы (цветная, с гамма коррекцией, без симметрии).
+/// Однопоточная версия программы (цветная, с гамма коррекцией, с симметрией).
 @UtilityClass
 public class Main {
     public static void main(String[] args) {
